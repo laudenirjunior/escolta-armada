@@ -406,6 +406,18 @@ export default function UsuariosPage() {
     URL.revokeObjectURL(url)
   }
 
+  // 225 (10/12/2026): ninguem redefine a propria senha por aqui. A troca da propria senha e
+  // pela tela Trocar senha. O banco tambem recusa (redefinir_senha_usuario).
+  const abrirReset = (alvo: UsuarioRow) => {
+    if (user && alvo.id === user.id) {
+      setErro('Para trocar a sua própria senha, use a opção Trocar senha.')
+      return
+    }
+    setErro('')
+    setResetando(alvo)
+    setNovaSenhaReset(SENHA_PROVISORIA)
+  }
+
   const confirmarReset = async () => {
     if (!resetando || !novaSenhaReset.trim()) return
     setSavingReset(true)
@@ -677,7 +689,7 @@ export default function UsuariosPage() {
                 <CelulaCredencial
                   usuario={u}
                   souAdministrador={perfilAtual === 'administrador'}
-                  onRedefinir={(alvo) => { setResetando(alvo); setNovaSenhaReset(SENHA_PROVISORIA) }}
+                  onRedefinir={(alvo) => abrirReset(alvo)}
                 />
 
                 {/* Perfil */}
@@ -701,7 +713,7 @@ export default function UsuariosPage() {
                   <div className="flex items-center justify-end gap-1">
                     {/* Reset senha */}
                     <button
-                      onClick={() => { setResetando(u); setNovaSenhaReset(SENHA_PROVISORIA) }}
+                      onClick={() => abrirReset(u)}
                       title="Redefinir senha"
                       className="w-7 h-7 rounded-lg flex items-center justify-center transition-all"
                       style={{ color: '#6B7E8A' }}
@@ -832,7 +844,7 @@ export default function UsuariosPage() {
                   {podeGerenciar && (
                     <div className="flex gap-2 pt-3 border-t border-gray-100">
                       <button
-                        onClick={() => { setResetando(u); setNovaSenhaReset(SENHA_PROVISORIA) }}
+                        onClick={() => abrirReset(u)}
                         className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-xs font-semibold"
                         style={{ backgroundColor: '#F4EDFC', color: '#7B3FA0' }}
                         title="Redefinir senha"
