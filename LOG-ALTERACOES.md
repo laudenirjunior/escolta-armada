@@ -8,6 +8,25 @@ Branch de trabalho: `master` (producao serve master; ver a entrada de 19/08 sobr
 
 ---
 
+## 2026-12-10 - Ninguém redefine a própria senha pela tela Usuários
+
+Branch `fix/bloquear-autorredefinicao-senha`. Pedido de Peçanha em 10/12/2026. Migration `225_bloquear_autorredefinicao_senha.sql` (e `_reverter`) **já aplicada em produção** em 10/12/2026.
+
+### Causa
+
+Um gestor redefiniu a própria senha para a provisória pela tela Usuários, sem informar a senha atual, e deixou de entrar com a senha que conhecia. A função `redefinir_senha_usuario` liberava o próprio usuário como alvo.
+
+### O que mudou
+
+1. Banco: `redefinir_senha_usuario` recusa `p_usuario_id = auth.uid()` (e nulo) com a mensagem "Para trocar a sua própria senha, use a opção Trocar senha.". Gestor segue sem redefinir senha de outro gestor.
+2. Tela Usuários: os três botões de redefinir passam por `abrirReset`, que mostra a mesma mensagem quando o alvo é o próprio usuário, sem abrir o diálogo.
+
+### Verificação
+
+Função conferida no banco depois da migration (texto da 225 presente; EXECUTE para `authenticated` mantido). `tsc --noEmit` no PR.
+
+---
+
 ## 2026-11-13 - Criar escolta dava erro: numeração que nunca repete e criação atômica
 
 Branch `fix/numeracao-escolta`, sobre a master `81ba7ea` (já com a 223). Pedido de Peçanha em 13/11/2026 (pelo Grokbot): ao criar escolta nova, o app dava erro. Migration `224_numeracao_escolta.sql` (e `_reverter`) criada e **não aplicada em produção**. Depois da 223 (depende só da 195 e da 221).
